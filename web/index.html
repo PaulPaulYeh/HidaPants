@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HidaPants 樹皮褲打版工具</title>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <header>
+    <h1>HidaPants <span>樹皮褲打版工具</span></h1>
+    <nav>
+      <button class="step active" data-step="pattern">① 版型</button>
+      <button class="step" data-step="3d">② 3D 褲子</button>
+      <button class="step" data-step="bark">③ 樹皮貼圖</button>
+      <button class="step" data-step="adjust">④ 調整花紋</button>
+      <button class="step" data-step="print">⑤ 輸出印刷檔</button>
+    </nav>
+    <button type="button" id="credits-open" class="secondary">著作權・授權</button>
+    <div id="lang" aria-label="Language"></div>
+  </header>
+  <dialog id="credits">
+    <h2>著作權・授權</h2>
+    <div id="credits-body"></div>
+    <form method="dialog"><button class="secondary">關閉</button></form>
+  </dialog>
+  <main>
+    <aside id="panel">
+      <h2>尺寸</h2>
+      <div id="size-picker"></div>
+      <table id="size-chart"></table>
+      <p class="note">人體淨尺寸（公分），男女通用。</p>
+      <h2>版型調整（公分）</h2>
+      <form id="fit"></form>
+      <div id="tree-block">
+        <h2>樹枝掃描</h2>
+        <select id="tree-select"></select>
+        <canvas id="tree-preview" width="480" height="360"></canvas>
+        <dl id="tree-info"></dl>
+        <p id="tree-license" class="note"></p>
+        <button type="button" id="tree-delete" class="secondary" hidden>刪除這棵樹</button>
+        <h2>加入新的樹</h2>
+        <label id="tree-drop" class="drop">
+          <input type="file" id="tree-file" multiple accept=".zip,.obj,.mtl,.glb,.gltf,.bin,.jpg,.jpeg,.png,.webp">
+          <b>把掃描檔拖到這裡，或點這裡選檔案</b>
+          <span>OBJ（連同 .mtl 與貼圖一起選）、GLB／GLTF，或整包 ZIP（Polycam 等掃描 App 匯出的都可以）</span>
+        </label>
+        <p class="note">上傳的樹只存在這個瀏覽器裡，不會傳到網路上；換電腦或清除瀏覽資料就要重新上傳。使用別人的掃描檔請遵守它的授權。</p>
+        <details>
+          <summary>進階：方向與單位</summary>
+          <form id="tree-opts">
+            <label><span>樹幹 → 枝幹方向</span><select name="axis">
+              <option value="auto">自動</option><option value="+y">+Y</option><option value="-y">−Y</option>
+              <option value="+z">+Z</option><option value="-z">−Z</option><option value="+x">+X</option><option value="-x">−X</option>
+            </select></label>
+            <label><span>單位</span><select name="unit">
+              <option value="auto">自動</option><option value="m">公尺</option><option value="cm">公分</option><option value="mm">公釐</option>
+            </select></label>
+          </form>
+          <p class="note">自動判斷錯了才需要改，改完再上傳一次。</p>
+        </details>
+        <p id="tree-status" class="note"></p>
+      </div>
+      <div id="allowance-block">
+        <h2>縫份（公分）</h2>
+        <form id="allowance"></form>
+      </div>
+      <div id="bark-block" hidden>
+        <h2>樹皮對應</h2>
+        <p id="bark-tree" class="note"></p>
+        <p class="note">把掃描的 Y 字樹幹倒過來穿上：樹幹 → 腰臀，分岔 → 胯下，兩根枝幹 → 兩條褲管。左右腳各自縮放，剛好貼滿。</p>
+        <label class="check"><input type="checkbox" id="bark-swap"> 粗的枝幹改到右腳</label>
+        <div id="adjust-block" hidden>
+          <h2>調整花紋</h2>
+          <form id="adjust">
+            <label class="slider"><span>旋轉（哪一面朝正面）</span><output data-for="rotate"></output>
+              <input type="range" name="rotate" min="-180" max="180" step="5" value="0"></label>
+            <label class="slider"><span>上下移動</span><output data-for="shift"></output>
+              <input type="range" name="shift" min="-15" max="15" step="0.5" value="0"></label>
+            <label class="slider"><span>放大（只取樹的一段）</span><output data-for="zoom"></output>
+              <input type="range" name="zoom" min="1" max="1.7" step="0.05" value="1"></label>
+            <label class="slider"><span>胯下過渡範圍</span><output data-for="blend"></output>
+              <input type="range" name="blend" min="2" max="12" step="1" value="6"></label>
+          </form>
+          <button type="button" id="adjust-reset" class="secondary">恢復預設</button>
+          <p class="note">旁邊的樹上會標出腰頭、胯下、褲口對到樹的哪裡，紅色箭頭是褲子正面的方向。上下移動或放大後，分岔就不再剛好在胯下。</p>
+        </div>
+        <dl id="bark-stats"></dl>
+        <p id="bark-status" class="note"></p>
+      </div>
+      <div id="print-block" hidden>
+        <h2>印刷廠：Wonder 昇華轉印</h2>
+        <dl id="print-info"></dl>
+        <label class="check"><input type="checkbox" id="print-wb-vertical"> 腰頭直放（四面彈布料可用，比較省布）</label>
+        <button type="button" id="print-export" class="primary">輸出印刷檔 JPG（150 dpi）</button>
+        <p id="print-status" class="note"></p>
+        <p class="note">印刷檔包含全部 11 片：褲身 4 片、腰頭、側袋布 4 片（印各自藏在後面那塊褲身的花紋）、扣環 2 條（印後片袋口旁的花紋）。</p>
+      </div>
+      <h2>檢查</h2>
+      <dl id="checks"></dl>
+      <button id="download-svg" type="button">下載版型 SVG（1:1）</button>
+    </aside>
+    <section id="view" class="view" data-view="pattern">
+      <svg id="pattern-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="pz-tools">
+        <button type="button" id="pz-in" title="+">＋</button>
+        <button type="button" id="pz-out" title="−">−</button>
+        <button type="button" id="pz-fit">整張</button>
+        <span>滾輪縮放・拖曳移動・雙擊回到整張</span>
+      </div>
+    </section>
+    <section id="view-print" class="view" data-view="print" hidden>
+      <div class="toolbar"><span id="print-summary"></span></div>
+      <div id="print-wrap"><canvas id="print-canvas"></canvas></div>
+      <p class="hint">印刷排版預覽（布的正面朝上，布紋方向 = 布的長度方向）。灰線是裁切線（含縫份），右上角黑線是 10 cm 比例尺，印好可以量來確認比例。</p>
+    </section>
+    <section id="view3d" class="view" data-view="3d" hidden>
+      <div class="toolbar">
+        <span>視角</span>
+        <button type="button" data-cam="front">正面</button>
+        <button type="button" data-cam="back">背面</button>
+        <button type="button" data-cam="side">側面</button>
+        <button type="button" data-cam="three">斜角</button>
+        <span class="sep"></span>
+        <label><input type="checkbox" id="opt-sim" checked> 布料模擬（重力）</label>
+        <label><input type="checkbox" id="opt-body" checked> 顯示人台</label>
+        <label>布面 <select id="opt-surface">
+          <option value="grid">10 cm 方格</option>
+          <option value="bark">樹皮</option>
+          <option value="plain">素色</option>
+        </select></label>
+        <label><input type="checkbox" id="opt-tree"> 旁邊顯示原本的樹</label>
+        <span class="sep"></span>
+        <button type="button" id="resim">重新模擬</button>
+        <span id="sim-status"></span>
+      </div>
+      <div id="canvas3d"></div>
+      <p class="hint">拖曳旋轉・滾輪縮放・右鍵平移。布料模擬：褲子穿在人台上受重力垂墜，腰頭鬆緊帶箍在腰上、褲口鬆緊帶收在腳踝。方格是貼在版片上的 10 cm 格子；樹皮是從掃描的樹立體投影到每一片版片上的花紋。</p>
+    </section>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

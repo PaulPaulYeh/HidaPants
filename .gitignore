@@ -1,0 +1,8 @@
+scan/
+*.zip
+# So Sew Easy 版型授權禁止分享版型檔
+Pattern/TrackPants_001/
+
+# 輸出的印刷檔、參考照片（含別人的商品照）不上傳
+Output/
+Photos/

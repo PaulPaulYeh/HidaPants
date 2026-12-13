@@ -1,0 +1,32 @@
+[
+  {
+    "id": "sakura",
+    "name": "サクラ（櫻）二股",
+    "order": 1,
+    "names": {
+      "ja": "サクラ（桜）二股",
+      "zh": "サクラ（櫻）二股",
+      "en": "Cherry (Sakura), twin fork"
+    }
+  },
+  {
+    "id": "mizunara",
+    "name": "ミズナラ（水楢）二股4",
+    "order": 2,
+    "names": {
+      "ja": "ミズナラ（水楢）二股4",
+      "zh": "ミズナラ（水楢）二股4",
+      "en": "Mongolian oak (Mizunara), twin fork 4"
+    }
+  },
+  {
+    "id": "tochi",
+    "name": "トチ（七葉樹）二股",
+    "order": 3,
+    "names": {
+      "ja": "トチ（栃）二股",
+      "zh": "トチ（七葉樹）二股",
+      "en": "Japanese horse chestnut (Tochi), twin fork"
+    }
+  }
+]
