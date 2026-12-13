@@ -1,9 +1,11 @@
-# 推到 main 就自動測試、打包 web/，發布到 GitHub Pages（https://paulpaulyeh.github.io/HidaPants/）
+# 測試、打包 web/，發布到 GitHub Pages（https://paulpaulyeh.github.io/HidaPants/）
+# 目前只在手動執行時發布：GitHub → Actions → Deploy to GitHub Pages → Run workflow。
+# 想恢復「推到 main 就自動發布」，在 on: 底下加回：
+#   push:
+#     branches: [main]
 name: Deploy to GitHub Pages
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
