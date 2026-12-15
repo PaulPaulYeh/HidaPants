@@ -76,9 +76,9 @@ export function exportPrint({ draft, tree, sample, layout, placement = {}, dpi =
   // 3. 文字與比例尺（疊在留白處）
   const overlays = [];
   if (makeLabel) {
-    const lh = Math.round(0.8 * ppc);
+    const lh = Math.round(0.6 * ppc);
     for (const it of items) {
-      const lb = makeLabel(t('{size} {name}　正面朝上・布紋 ↕', { size: draft.options.size, name: t(it.name) }), lh);
+      const lb = makeLabel(t('{size} {name}　正面朝上・布紋 ↕', { size: draft.options.size, name: t(it.name) }), lh, (it.labelW ?? Infinity) * ppc);
       overlays.push({ x: Math.round(it.label[0] * ppc), y: Math.round(it.label[1] * ppc), ...lb });
     }
     if (header) { const hb = makeLabel(header, Math.round(0.9 * ppc)); overlays.push({ x: Math.round(layout.margin * ppc), y: Math.round(0.6 * ppc), ...hb }); }

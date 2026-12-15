@@ -206,12 +206,18 @@ function showBarkStats(st, sc) {
 }
 
 // ===== ⑤ 輸出印刷檔 =====
-const printOpts = { waistbandVertical: false };
+const printOpts = { waistbandVertical: false };     // 版片一律可以上下顛倒排（printLayout 的 allowFlip 預設開）
 let barkBitmaps = null, exportWorker = null, exportUrl = null;
 function currentLayout() {
   return printLayout(draftTrousers(state.options), state.allowance, { ...printOpts, width: VENDORS.wonder.width });
 }
+let previewRun = 0;
 async function drawPrintPreview() {
+  const run = ++previewRun;
+  // 排料要算一兩秒：先顯示「計算中」讓畫面更新，再開始算；途中又改了設定就只畫最後一次
+  live(document.getElementById('print-summary'), () => t('排料計算中…'));
+  await new Promise(r => setTimeout(r, 30));
+  if (run !== previewRun) return;
   const L = currentLayout(), v = VENDORS.wonder;
   const yards = Math.ceil(L.yards * 4) / 4;      // 以 1/4 碼為單位
   const mp = Math.round(L.width / 2.54 * v.dpi) * Math.round(L.length / 2.54 * v.dpi) / 1e6;
@@ -222,7 +228,13 @@ async function drawPrintPreview() {
     ['圖檔大小', `${Math.round(L.width / 2.54 * v.dpi)} × ${Math.round(L.length / 2.54 * v.dpi)} px（${mp.toFixed(0)} MP）`],
     ['交期', t(v.leadTime)],
   ].map(([k, val]) => `<dt>${t(k)}</dt><dd>${val}</dd>`).join('');
-  document.getElementById('print-summary').textContent = t('{size}　布寬 {w} cm × 長 {l} cm', { size: state.options.size, w: L.width, l: L.length.toFixed(1) });
+  // 印刷圖案實際占的範圍（所有版片含縫份的外框，不含布邊留白與標題列）
+  let ax0 = Infinity, ay0 = Infinity, ax1 = -Infinity, ay1 = -Infinity;
+  for (const it of L.placed) for (const [x, y] of it.cut) { ax0 = Math.min(ax0, x); ay0 = Math.min(ay0, y); ax1 = Math.max(ax1, x); ay1 = Math.max(ay1, y); }
+  const aw = ax1 - ax0, ah = ay1 - ay0, px = cm => Math.round(cm / 2.54 * v.dpi);
+  live(document.getElementById('print-summary'), () => t('{size}　布寬 {w} cm × 長 {l} cm', { size: state.options.size, w: L.width, l: L.length.toFixed(1) }) +
+    `　<span class="art">${t('印刷圖案實際範圍 {w} × {h} cm（{pw} × {ph} px・{dpi} dpi）', { w: aw.toFixed(1), h: ah.toFixed(1), pw: px(aw), ph: px(ah), dpi: v.dpi })}</span>` +
+    `　<b class="yards">${t('用布約 {yd} 碼（以 {order} 碼訂購）', { yd: L.yards.toFixed(2), order: yards })}</b>`, true);
 
   const cv = document.getElementById('print-canvas');
   const wrap = document.getElementById('print-wrap');
@@ -251,8 +263,12 @@ async function drawPrintPreview() {
     g.restore();
     g.beginPath(); it.cut.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath();
     g.lineWidth = 0.15; g.strokeStyle = '#555'; g.stroke();
-    g.fillStyle = '#3a2a1c'; g.font = '1.4px sans-serif'; g.textBaseline = 'top';
-    g.fillText(`${state.options.size} ${t(it.name)}`, it.label[0], it.label[1]);
+    g.fillStyle = '#3a2a1c'; g.textBaseline = 'top';
+    const lt = `${state.options.size} ${t(it.name)}`;
+    g.font = '0.6px sans-serif';
+    const lw = g.measureText(lt).width;
+    if (it.labelW && lw > it.labelW) g.font = `${(0.6 * it.labelW / lw).toFixed(3)}px sans-serif`;
+    g.fillText(lt, it.label[0], it.label[1]);
   }
   g.fillStyle = '#000'; g.fillRect(L.width - L.margin - 10, 1.2, 10, 0.4);
   g.font = '1.6px sans-serif'; g.fillText('10 cm', L.width - L.margin - 10, 1.8);

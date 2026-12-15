@@ -119,3 +119,7 @@ button.primary:disabled { opacity: 0.5; cursor: wait; }
 #credits ul { padding-left: 18px; margin: 0; }
 #credits li { margin-bottom: 8px; font-size: 13px; line-height: 1.6; }
 #credits form { text-align: right; margin-top: 12px; }
+
+/* ⑤ 摘要列的用布碼數 */
+#print-summary .yards { margin-left: 8px; padding: 2px 8px; border-radius: 4px; background: var(--accent); color: #fff; font-weight: 600; }
+#print-summary .art { margin-left: 8px; color: var(--ink); font-weight: 600; }

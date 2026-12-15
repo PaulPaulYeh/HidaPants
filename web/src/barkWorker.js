@@ -56,9 +56,14 @@ function sampleFrom(tex, u, v) {
 }
 
 // 文字標籤（OffscreenCanvas 畫字）→ RGBA
-function makeLabel(text, heightPx) {
-  const font = `${Math.round(heightPx * 0.8)}px "Noto Sans TC", "Microsoft JhengHei", sans-serif`;
+function makeLabel(text, heightPx, maxWidthPx = Infinity) {
+  const fam = '"Noto Sans TC", "Microsoft JhengHei", sans-serif';
   const m = new OffscreenCanvas(10, 10).getContext('2d');
+  let size = Math.round(heightPx * 0.8);
+  m.font = `${size}px ${fam}`;
+  const tw = m.measureText(text).width + 4;
+  if (tw > maxWidthPx) size = Math.max(8, Math.floor(size * maxWidthPx / tw));     // 標籤區比字窄：字縮小
+  const font = `${size}px ${fam}`;
   m.font = font;
   const w = Math.ceil(m.measureText(text).width) + 4, h = Math.ceil(heightPx);
   const c = new OffscreenCanvas(w, h), g = c.getContext('2d');
